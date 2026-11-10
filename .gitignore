@@ -218,3 +218,19 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Secrets & Env
+.env
+.env.local
+
+# Vector databases and raw heavy data
+chroma_db/
+vector_indices/
+corpus/raw/*.pdf
+!corpus/raw/.gitkeep
+quarantine_records/
+
+# Python virtual environments
+venv/
+.venv/
+__pycache__/
