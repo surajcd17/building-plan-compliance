@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Building Plan Compliance Pre-Check</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background: #f8f9fa;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .CLEAR_FOR_SUBMISSION {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .REVISE_AND_RECHECK {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .SPECIALIST_REVIEW {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .citation {
+            font-size: 0.85em;
+            background: #e9ecef;
+            padding: 6px;
+            border-left: 3px solid #6c757d;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>Building Plan Compliance Pre-Check</h2>
+
+        <div id="output">
+            <p>
+                Submit proposal payload to
+                <code>/api/v1/proposals</code>
+                to view findings and escalation path.
+            </p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "built_at": "2026-11-15T08:39:56.207729+00:00",
+  "files_indexed": [
+    {
+      "filename": "BBMP_Building_Byelaws.pdf",
+      "sha256": "b819e808ca7083ebf93362d9b2d30e73d90450f2949c8ebad20d488785aac95e",
+      "chunk_count": 90
+    },
+    {
+      "filename": "Bangalore_Zoning_Regulations.pdf.pdf",
+      "sha256": "db4d6fb94247a9f255ef4593573084b7c2bd9f0fe53478a9078ed642f65cbdfb",
+      "chunk_count": 126
+    }
+  ],
+  "total_chunks": 216,
+  "throughput_chunks_per_sec": 2.54
+}

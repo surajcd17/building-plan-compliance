@@ -1,24 +1,39 @@
+
 """
-Quarantine module for malformed submissions rejected at the ingestion boundary (D1).
+Quarantine Handler for Ingestion Boundary Rejections (F2, D1).
 """
-import json
+
 import os
-import uuid
+from typing import Dict, Any, List
 from datetime import datetime, timezone
 
+from src.api.schemas import QuarantineRecord
 
-def quarantine_bad_request(raw_body: dict, errors: list) -> str:
-    """Persist a rejected request to the quarantine log and return its ID."""
-    quarantine_id = str(uuid.uuid4())
-    record = {
-        "quarantine_id": quarantine_id,
-        "received_at": datetime.now(timezone.utc).isoformat(),
-        "raw_payload": raw_body,
-        "validation_errors": errors,
-    }
-    quarantine_dir = os.getenv("QUARANTINE_DIR", "quarantine_records")
-    os.makedirs(quarantine_dir, exist_ok=True)
-    path = os.path.join(quarantine_dir, f"{quarantine_id}.json")
-    with open(path, "w") as f:
-        json.dump(record, f, indent=2)
-    return quarantine_id
+QUARANTINE_DIR = os.getenv(
+    "QUARANTINE_DIR",
+    "./quarantine_records"
+)
+
+
+def quarantine_bad_request(
+    raw_payload: Dict[str, Any],
+    validation_errors: List[Dict[str, Any]]
+) -> str:
+
+    os.makedirs(QUARANTINE_DIR, exist_ok=True)
+
+    record = QuarantineRecord(
+        received_at=datetime.now(timezone.utc),
+        raw_payload=raw_payload,
+        validation_errors=validation_errors
+    )
+
+    file_path = os.path.join(
+        QUARANTINE_DIR,
+        f"{record.quarantine_id}.json"
+    )
+
+    with open(file_path, "w", encoding="utf-8") as f:
+        f.write(record.model_dump_json(indent=2))
+
+    return record.quarantine_id
