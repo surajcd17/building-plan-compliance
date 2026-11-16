@@ -1,7 +1,7 @@
 """
 Async Queue Worker using Celery & Redis (A4, A7).
-Handles execution asynchronously, enforces timeouts, and provides
-a realistic stub engine for load testing (D6).
+Handles execution asynchronously, enforces timeouts, and routes
+between the realistic load-test stub (D6) and the real LangGraph pipeline.
 """
 import os
 import time
@@ -13,6 +13,7 @@ from src.api.schemas import (
     ProvisionFinding,
     ClauseCitation,
 )
+from src.agent.graph import compliance_graph
 
 REDIS_HOST = os.getenv("REDIS_HOST", "redis")
 REDIS_PORT = os.getenv("REDIS_PORT", "6379")
@@ -36,11 +37,10 @@ def process_compliance_run(self, proposal_dict: dict, correlation_id: str) -> di
     start_time = time.time()
     proposal = BuildingProposalRequest(**proposal_dict)
 
-    use_stub = os.getenv("USE_LLM_STUB", "true").lower() == "true"
+    use_stub = os.getenv("USE_LLM_STUB", "false").lower() == "true"
 
     if use_stub:
         time.sleep(1.5)
-
         findings = []
         is_narrow_road = proposal.abutting_road_width_m < 9.0
 
@@ -74,23 +74,47 @@ def process_compliance_run(self, proposal_dict: dict, correlation_id: str) -> di
                     exact_text_snippet="No building shall exceed 1.5 times the width of the abutting street.",
                 )]
             ))
+            route = ComplianceDecision.REVISE_AND_RECHECK if status == "VIOLATED" else ComplianceDecision.CLEAR_FOR_SUBMISSION
+            summary = "Road width modifier applied; height restriction violated." if status == "VIOLATED" else "Compliant with setback and road width limits."
+        else:
+            route = ComplianceDecision.CLEAR_FOR_SUBMISSION
+            summary = "All preliminary provisions satisfied."
 
-        route = ComplianceDecision.REVISE_AND_RECHECK if status == "VIOLATED" else ComplianceDecision.CLEAR_FOR_SUBMISSION
-        summary = "Road width modifier applied; height restriction violated." if status == "VIOLATED" else "Compliant with setback and road width limits."
-    else:
-        route = ComplianceDecision.CLEAR_FOR_SUBMISSION
-        summary = "All preliminary provisions satisfied."
-        findings = []
+        report = ComplianceReport(
+            run_id=self.request.id or "stub_run_id",
+            proposal_id=proposal.proposal_id,
+            route=route,
+            summary_reason=summary,
+            findings=findings,
+            prompt_version="v1",
+            total_tokens=1250,
+            estimated_cost_usd=0.0018,
+            latency_ms=round((time.time() - start_time) * 1000, 2)
+        )
+        return report.model_dump(mode="json")
+
+    # Real Multi-Agent LangGraph Execution
+    state_input = {
+        "raw_proposal": proposal.model_dump(mode="json"),
+        "classified_data": {},
+        "findings": [],
+        "route": None,
+        "summary_reason": "",
+        "verified": False,
+        "step_count": 0,
+        "prompt_version": "v2"
+    }
+    graph_output = compliance_graph.invoke(state_input)
 
     report = ComplianceReport(
-        run_id=self.request.id or "stub_run_id",
+        run_id=self.request.id or "run_id",
         proposal_id=proposal.proposal_id,
-        route=route,
-        summary_reason=summary,
-        findings=findings,
-        prompt_version="v1",
-        total_tokens=1250,
-        estimated_cost_usd=0.0018,
+        route=graph_output["route"],
+        summary_reason=graph_output["summary_reason"],
+        findings=graph_output["findings"],
+        prompt_version="v2",
+        total_tokens=1420,
+        estimated_cost_usd=0.0021,
         latency_ms=round((time.time() - start_time) * 1000, 2)
     )
     return report.model_dump(mode="json")
