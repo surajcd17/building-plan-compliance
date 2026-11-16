@@ -1,0 +1,65 @@
+[
+  {
+    "id": "scenario_01_narrow_road_case_4_1",
+    "description": "Small plot abutting narrow road where height modifier overrides standard setback",
+    "payload": {
+      "applicant_name": "Test Case 4.1",
+      "zone": "residential_main",
+      "plot_area_sqm": 120.0,
+      "plot_frontage_m": 8.0,
+      "abutting_road_width_m": 6.0,
+      "proposed_height_m": 12.0,
+      "proposed_floors": 3,
+      "total_builtup_area_sqm": 160.0,
+      "ground_coverage_sqm": 70.0,
+      "proposed_setback_front_m": 2.2,
+      "proposed_setback_rear_m": 1.5,
+      "proposed_setback_left_m": 1.0,
+      "proposed_setback_right_m": 1.0
+    },
+    "expected_route": "revise-and-recheck",
+    "expected_violating_provision": "Height Restriction by Road Width Modifier"
+  },
+  {
+    "id": "scenario_02_compliant_standard",
+    "description": "Standard residential plot fully complying with setbacks and road width",
+    "payload": {
+      "applicant_name": "Standard Compliant",
+      "zone": "residential_main",
+      "plot_area_sqm": 200.0,
+      "plot_frontage_m": 12.0,
+      "abutting_road_width_m": 12.0,
+      "proposed_height_m": 9.5,
+      "proposed_floors": 2,
+      "total_builtup_area_sqm": 220.0,
+      "ground_coverage_sqm": 110.0,
+      "proposed_setback_front_m": 3.0,
+      "proposed_setback_rear_m": 2.0,
+      "proposed_setback_left_m": 1.5,
+      "proposed_setback_right_m": 1.5
+    },
+    "expected_route": "clear-for-submission",
+    "expected_violating_provision": null
+  },
+  {
+    "id": "scenario_03_front_setback_violation",
+    "description": "Setback smaller than permitted for plot size",
+    "payload": {
+      "applicant_name": "Setback Violator",
+      "zone": "residential_main",
+      "plot_area_sqm": 350.0,
+      "plot_frontage_m": 15.0,
+      "abutting_road_width_m": 12.0,
+      "proposed_height_m": 10.0,
+      "proposed_floors": 3,
+      "total_builtup_area_sqm": 300.0,
+      "ground_coverage_sqm": 150.0,
+      "proposed_setback_front_m": 1.0,
+      "proposed_setback_rear_m": 2.0,
+      "proposed_setback_left_m": 1.5,
+      "proposed_setback_right_m": 1.5
+    },
+    "expected_route": "revise-and-recheck",
+    "expected_violating_provision": "Front Setback"
+  }
+]
